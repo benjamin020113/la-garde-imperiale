@@ -1258,12 +1258,11 @@ function draw() {
   }
 
   // Drummer Boy
-  // Drummer Boy
   if (state.upgrades.drummer > 0) {
     const dy = canvas.height * 0.41 + Math.sin(drummerTimer) * 1.5;
     drawDrummerBoy(canvas.width * 0.13, dy, drummerTimer, overrunActive, overrunTimer / 4);
   }
-   function drawDrummerBoy(x, y, beatPhase, infected, infectProgress) {
+function drawDrummerBoy(x, y, beatPhase, infected, infectProgress) {
   ctx.save();
   ctx.translate(x, y);
   if (infected && infectProgress > 0.35) {
@@ -1278,7 +1277,7 @@ function draw() {
   ctx.fillRect(-5, 4, 4, 14);
   ctx.fillRect(2, 4, 4, 14);
 
-  // Coat (Imperial Blue with Red/Gold Drummer Lace)
+  // Coat (Imperial Blue with Gold Drummer Lace)
   ctx.fillStyle = infected ? '#1e3a2f' : '#1d4ed8';
   ctx.fillRect(-7, -11, 15, 16);
 
@@ -1321,7 +1320,7 @@ function draw() {
   ctx.fillStyle = '#d97706';
   ctx.fillRect(-7, -7, 14, 14);
 
-  // Blue & Red Rim Hoops
+  // Blue Rim Hoops
   ctx.fillStyle = '#1e3a8a';
   ctx.fillRect(-8, -8, 16, 2.5);
   ctx.fillRect(-8, 5.5, 16, 2.5);
@@ -1376,9 +1375,6 @@ function draw() {
 
   ctx.restore();
 }
-    ctx.fillStyle = '#facc15';
-    ctx.fillRect(canvas.width * 0.13 + 4, dy - 6, 8, 7);
-  }
 
   // Cannon
   if (state.upgrades.cannon > 0) {
