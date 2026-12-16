@@ -921,7 +921,19 @@ function update(dt) {
     for (let j = zombies.length - 1; j >= 0; j--) {
       const z = zombies[j];
       if (b.hitIds.has(z)) continue;
-      if (Math.hypot(b.x - z.x, b.y - z.y) <= z.radius + (b.isCannon ? 12 : 6)) {
+
+      // Rectangular hitbox matching the zombie sprite (feet at +18, head/shako at -38)
+      const pad = b.isCannon ? 12 : 5;
+      const halfW = (z.kind === 'brute' ? 13 : 10) + pad;
+      const topY = z.y - (z.kind === 'general' ? 42 : 36) - pad;
+      const botY = z.y + 18 + pad;
+
+      if (
+        b.x >= z.x - halfW &&
+        b.x <= z.x + halfW &&
+        b.y >= topY &&
+        b.y <= botY
+      ) {
         b.hitIds.add(z);
         damageZombie(j, b.dmg, b.isCrit);
         if (b.pierceLeft > 0) {
@@ -932,8 +944,7 @@ function update(dt) {
         }
       }
     }
-  }
-
+   
   // Update zombies
   const barricadeX = canvas.width * 0.27;
   for (let i = zombies.length - 1; i >= 0; i--) {
