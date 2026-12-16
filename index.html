@@ -1258,9 +1258,124 @@ function draw() {
   }
 
   // Drummer Boy
+  // Drummer Boy
   if (state.upgrades.drummer > 0) {
-    const dy = canvas.height * 0.41 + Math.sin(drummerTimer) * 2;
-    drawNapoleonicSoldier(canvas.width * 0.13, dy, 0, overrunActive, overrunTimer / 4);
+    const dy = canvas.height * 0.41 + Math.sin(drummerTimer) * 1.5;
+    drawDrummerBoy(canvas.width * 0.13, dy, drummerTimer, overrunActive, overrunTimer / 4);
+  }
+   function drawDrummerBoy(x, y, beatPhase, infected, infectProgress) {
+  ctx.save();
+  ctx.translate(x, y);
+  if (infected && infectProgress > 0.35) {
+    ctx.rotate(0.22 * infectProgress);
+  }
+
+  // Slightly smaller stature for the drummer boy
+  ctx.scale(0.92, 0.92);
+
+  // Legs
+  ctx.fillStyle = infected ? '#4b5563' : '#f8fafc';
+  ctx.fillRect(-5, 4, 4, 14);
+  ctx.fillRect(2, 4, 4, 14);
+
+  // Coat (Imperial Blue with Red/Gold Drummer Lace)
+  ctx.fillStyle = infected ? '#1e3a2f' : '#1d4ed8';
+  ctx.fillRect(-7, -11, 15, 16);
+
+  // Gold horizontal lace bars on chest
+  ctx.fillStyle = infected ? '#9ca3af' : '#facc15';
+  ctx.fillRect(-5, -9, 11, 2);
+  ctx.fillRect(-5, -5, 11, 2);
+  ctx.fillRect(-5, -1, 11, 2);
+
+  // Head
+  ctx.fillStyle = infected ? '#6ee7b7' : '#fed7aa';
+  ctx.beginPath();
+  ctx.arc(1, -16, 5.5, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Shako with Red Pom-Pom
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(-5, -29, 12, 9);
+  ctx.fillStyle = '#facc15';
+  ctx.fillRect(0, -26, 3, 4);
+  ctx.fillStyle = '#ef4444';
+  ctx.beginPath();
+  ctx.arc(1, -31, 3, 0, Math.PI * 2);
+  ctx.fill();
+
+  // White Leather Drum Sling (over shoulder)
+  ctx.strokeStyle = infected ? '#9ca3af' : '#f8fafc';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(-6, -10);
+  ctx.lineTo(10, 2);
+  ctx.stroke();
+
+  // Napoleonic Snare Drum (angled at hip)
+  ctx.save();
+  ctx.translate(11, 2);
+  ctx.rotate(0.28);
+
+  // Brass Drum Shell
+  ctx.fillStyle = '#d97706';
+  ctx.fillRect(-7, -7, 14, 14);
+
+  // Blue & Red Rim Hoops
+  ctx.fillStyle = '#1e3a8a';
+  ctx.fillRect(-8, -8, 16, 2.5);
+  ctx.fillRect(-8, 5.5, 16, 2.5);
+
+  // Zig-zag Tension Ropes
+  ctx.strokeStyle = '#f8fafc';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(-6, -5.5);
+  ctx.lineTo(-3, 5.5);
+  ctx.lineTo(0, -5.5);
+  ctx.lineTo(3, 5.5);
+  ctx.lineTo(6, -5.5);
+  ctx.stroke();
+
+  // Drumhead Top
+  ctx.fillStyle = '#fef3c7';
+  ctx.fillRect(-7, -9, 14, 2);
+  ctx.restore();
+
+  // Animated Arms & Drumsticks beating the drum
+  const leftStick = Math.sin(beatPhase * 12) * 0.45;
+  const rightStick = -Math.sin(beatPhase * 12) * 0.45;
+
+  // Left Arm + Stick
+  ctx.save();
+  ctx.translate(2, -7);
+  ctx.rotate(leftStick);
+  ctx.fillStyle = infected ? '#1e3a2f' : '#1d4ed8';
+  ctx.fillRect(0, -2, 8, 4);
+  ctx.strokeStyle = '#fde68a';
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.moveTo(7, 0);
+  ctx.lineTo(15, 3);
+  ctx.stroke();
+  ctx.restore();
+
+  // Right Arm + Stick
+  ctx.save();
+  ctx.translate(4, -5);
+  ctx.rotate(rightStick);
+  ctx.fillStyle = infected ? '#1e3a2f' : '#1d4ed8';
+  ctx.fillRect(0, -2, 8, 4);
+  ctx.strokeStyle = '#fde68a';
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.moveTo(7, 0);
+  ctx.lineTo(14, 2);
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.restore();
+}
     ctx.fillStyle = '#facc15';
     ctx.fillRect(canvas.width * 0.13 + 4, dy - 6, 8, 7);
   }
