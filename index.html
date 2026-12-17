@@ -1370,170 +1370,233 @@ function getCurrentRank() {
 }
 
 function updateHUD() {
-document.getElementById('hud-francs').textContent = Math.floor(state.francs).toLocaleString();
-document.getElementById('hud-wave').textContent = state.wave;
-document.getElementById('hud-hp').textContent = ${Math.ceil(state.barricadeHp)}/${getMaxBarricadeHp()};
-document.getElementById('hud-corps').textContent = CORPS_TIERS[state.corpsTier].name;
-document.getElementById('hud-rank').textContent = getCurrentRank().title;
-document.getElementById('hud-stars').textContent = state.prestigeStars;
-document.getElementById('btn-mute').textContent = state.muted ? 'Sound: OFF' : 'Sound: ON';
-document.querySelectorAll('[data-buy-id]').forEach(btn => {
-const id = btn.getAttribute('data-buy-id');
-const allItems = [...UPGRADE_DEFS.armory, ...UPGRADE_DEFS.regiment, ...UPGRADE_DEFS.treasury];
-const item = allItems.find(x => x.id === id);
-if (item) {
-const maxed = state.upgrades[id] >= item.max;
-const cost = getUpgradeCost(item);
-btn.disabled = maxed || state.francs < cost;
+  document.getElementById('hud-francs').textContent = Math.floor(state.francs).toLocaleString();
+  document.getElementById('hud-wave').textContent = state.wave;
+  document.getElementById('hud-hp').textContent = `${Math.ceil(state.barricadeHp)}/${getMaxBarricadeHp()}`;
+  document.getElementById('hud-corps').textContent = CORPS_TIERS[state.corpsTier].name;
+  document.getElementById('hud-rank').textContent = getCurrentRank().title;
+  document.getElementById('hud-stars').textContent = state.prestigeStars;
+  document.getElementById('btn-mute').textContent = state.muted ? 'Sound: OFF' : 'Sound: ON';
+
+  document.querySelectorAll('[data-buy-id]').forEach(btn => {
+    const id = btn.getAttribute('data-buy-id');
+    const allItems = [...UPGRADE_DEFS.armory, ...UPGRADE_DEFS.regiment, ...UPGRADE_DEFS.treasury];
+    const item = allItems.find(x => x.id === id);
+    if (item) {
+      const maxed = state.upgrades[id] >= item.max;
+      const cost = getUpgradeCost(item);
+      btn.disabled = maxed || state.francs < cost;
+    }
+  });
+  const corpsBtn = document.getElementById('btn-promote-corps');
+  if (corpsBtn && state.corpsTier < CORPS_TIERS.length - 1) {
+    const nextTier = CORPS_TIERS[state.corpsTier + 1];
+    corpsBtn.disabled = state.francs < nextTier.cost;
+  }
 }
-});
-const corpsBtn = document.getElementById('btn-promote-corps');
-if (corpsBtn && state.corpsTier < CORPS_TIERS.length - 1) {
-const nextTier = CORPS_TIERS[state.corpsTier + 1];
-corpsBtn.disabled = state.francs < nextTier.cost;
-}
-}
+
 function renderTab() {
-const container = document.getElementById('tab-content');
-container.innerHTML = '';
-if (activeTab === 'regiment') {
-const cur = CORPS_TIERS[state.corpsTier];
-const next = CORPS_TIERS[state.corpsTier + 1];
-const pipsHtml = CORPS_TIERS.map((_, i) => <div class="pip ${i <= state.corpsTier ? 'filled' : ''}"></div>).join('');
-const corpsCard = document.createElement('div');
-corpsCard.className = 'card corps-card';
-corpsCard.innerHTML = <div class="card-header"> <span class="card-title">Imperial Corps Formation</span> <span class="card-lvl">Tier ${state.corpsTier + 1} / ${CORPS_TIERS.length}</span> </div> <div class="pips">${pipsHtml}</div> <div class="card-desc"><strong>Active: ${cur.name}</strong> — ${cur.desc}</div> <div class="card-footer"> <span class="card-stat">DMG ${cur.dmgMult}x | Reload ${cur.reloadMult}x | +${Math.round(cur.bountyBonus * 100)}% F</span> ${next ?<button id="btn-promote-corps" class="buy-btn" ${state.francs < next.cost ? 'disabled' : ''}>Promote to ${next.name} (${next.cost.toLocaleString()} F):Vieille Garde Reached} </div> ;
-container.appendChild(corpsCard);
+  const container = document.getElementById('tab-content');
+  container.innerHTML = '';
+
+  if (activeTab === 'regiment') {
+    const cur = CORPS_TIERS[state.corpsTier];
+    const next = CORPS_TIERS[state.corpsTier + 1];
+    const pipsHtml = CORPS_TIERS.map((_, i) => `<div class="pip ${i <= state.corpsTier ? 'filled' : ''}"></div>`).join('');
+    const corpsCard = document.createElement('div');
+    corpsCard.className = 'card corps-card';
+    corpsCard.innerHTML = `
+      <div class="card-header">
+        <span class="card-title">Imperial Corps Formation</span>
+        <span class="card-lvl">Tier ${state.corpsTier + 1} / ${CORPS_TIERS.length}</span>
+      </div>
+      <div class="pips">${pipsHtml}</div>
+      <div class="card-desc"><strong>Active: ${cur.name}</strong> — ${cur.desc}</div>
+      <div class="card-footer">
+        <span class="card-stat">DMG ${cur.dmgMult}x | Reload ${cur.reloadMult}x | +${Math.round(cur.bountyBonus * 100)}% F</span>
+        ${next
+          ? `<button id="btn-promote-corps" class="buy-btn" ${state.francs < next.cost ? 'disabled' : ''}>Promote to ${next.name} (${next.cost.toLocaleString()} F)</button>`
+          : `<button class="buy-btn" disabled>Vieille Garde Reached</button>`}
+      </div>
+    `;
+    container.appendChild(corpsCard);
+  }
+
+  if (activeTab === 'command') {
+    const rank = getCurrentRank();
+    const nextRank = RANKS.find(r => r.kills > state.totalKills);
+    const prestigeReq = 15000;
+    const canPrestige = state.totalFrancsEarned >= prestigeReq;
+    container.innerHTML = `
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Officer Commission: ${rank.title}</span>
+          <span class="card-lvl">${state.totalKills.toLocaleString()} Kills</span>
+        </div>
+        <div class="card-desc">${nextRank ? `Next promotion to <strong>${nextRank.title}</strong> at ${nextRank.kills.toLocaleString()} total kills.` : 'Highest Imperial rank achieved!'}</div>
+      </div>
+      <div class="card corps-card">
+        <div class="card-header">
+          <span class="card-title">New Campaign (Prestige)</span>
+          <span class="card-lvl">${state.prestigeStars} Imperial Stars</span>
+        </div>
+        <div class="card-desc">Redeploy your army from Wave 1 with a permanent <strong>+25% Damage & Francs multiplier</strong> per Star. Requires ${prestigeReq.toLocaleString()} total Francs earned.</div>
+        <div class="card-footer">
+          <span class="card-stat">Earned: ${Math.floor(state.totalFrancsEarned).toLocaleString()} F</span>
+          <button id="btn-prestige" class="buy-btn" ${canPrestige ? '' : 'disabled'}>REDEPLOY (+1 Star)</button>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  const list = UPGRADE_DEFS[activeTab] || [];
+  list.forEach(item => {
+    const lvl = state.upgrades[item.id];
+    const maxed = lvl >= item.max;
+    const cost = getUpgradeCost(item);
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <div class="card-header">
+        <span class="card-title">${item.name}</span>
+        <span class="card-lvl">Lvl ${lvl} / ${item.max}</span>
+      </div>
+      <div class="card-desc">${item.desc}</div>
+      <div class="card-footer">
+        <span class="card-stat">${maxed ? 'Maximum Level' : `Cost: ${cost.toLocaleString()} F`}</span>
+        <button class="buy-btn" data-buy-id="${item.id}" ${maxed || state.francs < cost ? 'disabled' : ''}>
+          ${maxed ? 'MAXED' : `Upgrade (${cost.toLocaleString()} F)`}
+        </button>
+      </div>
+    `;
+    container.appendChild(card);
+  });
 }
-if (activeTab === 'command') {
-const rank = getCurrentRank();
-const nextRank = RANKS.find(r => r.kills > state.totalKills);
-const prestigeReq = 15000;
-const canPrestige = state.totalFrancsEarned >= prestigeReq;
-container.innerHTML = <div class="card"> <div class="card-header"> <span class="card-title">Officer Commission: ${rank.title}</span> <span class="card-lvl">${state.totalKills.toLocaleString()} Kills</span> </div> <div class="card-desc">${nextRank ?Next promotion to ${nextRank.title} at ${nextRank.kills.toLocaleString()} total kills.: 'Highest Imperial rank achieved!'}</div> </div> <div class="card corps-card"> <div class="card-header"> <span class="card-title">New Campaign (Prestige)</span> <span class="card-lvl">${state.prestigeStars} Imperial Stars</span> </div> <div class="card-desc">Redeploy your army from Wave 1 with a permanent <strong>+25% Damage & Francs multiplier</strong> per Star. Requires ${prestigeReq.toLocaleString()} total Francs earned.</div> <div class="card-footer"> <span class="card-stat">Earned: ${Math.floor(state.totalFrancsEarned).toLocaleString()} F</span> <button id="btn-prestige" class="buy-btn" ${canPrestige ? '' : 'disabled'}>REDEPLOY (+1 Star)</button> </div> </div>;
-return;
-}
-const list = UPGRADE_DEFS[activeTab] || [];
-list.forEach(item => {
-const lvl = state.upgrades[item.id];
-const maxed = lvl >= item.max;
-const cost = getUpgradeCost(item);
-const card = document.createElement('div');
-card.className = 'card';
-card.innerHTML = <div class="card-header"> <span class="card-title">${item.name}</span> <span class="card-lvl">Lvl ${lvl} / ${item.max}</span> </div> <div class="card-desc">${item.desc}</div> <div class="card-footer"> <span class="card-stat">${maxed ? 'Maximum Level' :Cost: ${cost.toLocaleString()} F}</span> <button class="buy-btn" data-buy-id="${item.id}" ${maxed || state.francs < cost ? 'disabled' : ''}> ${maxed ? 'MAXED' : Upgrade (${cost.toLocaleString()} F)} </button> </div> ;
-container.appendChild(card);
-});
-}
+
 function purchaseUpgrade(id) {
-const allItems = [...UPGRADE_DEFS.armory, ...UPGRADE_DEFS.regiment, ...UPGRADE_DEFS.treasury];
-const item = allItems.find(x => x.id === id);
-if (!item) return;
-const lvl = state.upgrades[id];
-if (lvl >= item.max) return;
-const cost = getUpgradeCost(item);
-if (state.francs < cost) return;
-state.francs -= cost;
-state.upgrades[id]++;
-if (id === 'soldiers') {
-syncSoldiersWithState();
-} else if (id === 'barricade') {
-state.barricadeHp = Math.min(getMaxBarricadeHp(), state.barricadeHp + 45);
+  const allItems = [...UPGRADE_DEFS.armory, ...UPGRADE_DEFS.regiment, ...UPGRADE_DEFS.treasury];
+  const item = allItems.find(x => x.id === id);
+  if (!item) return;
+  const lvl = state.upgrades[id];
+  if (lvl >= item.max) return;
+  const cost = getUpgradeCost(item);
+  if (state.francs < cost) return;
+
+  state.francs -= cost;
+  state.upgrades[id]++;
+
+  if (id === 'soldiers') {
+    syncSoldiersWithState();
+  } else if (id === 'barricade') {
+    state.barricadeHp = Math.min(getMaxBarricadeHp(), state.barricadeHp + 45);
+  }
+
+  playSound('coin');
+  saveGame();
+  renderTab();
+  updateHUD();
 }
-playSound('coin');
-saveGame();
-renderTab();
-updateHUD();
-}
+
 function promoteCorpsTier() {
-if (state.corpsTier >= CORPS_TIERS.length - 1) return;
-const next = CORPS_TIERS[state.corpsTier + 1];
-if (state.francs < next.cost) return;
-state.francs -= next.cost;
-state.corpsTier++;
-playSound('cannon');
-saveGame();
-renderTab();
-updateHUD();
+  if (state.corpsTier >= CORPS_TIERS.length - 1) return;
+  const next = CORPS_TIERS[state.corpsTier + 1];
+  if (state.francs < next.cost) return;
+  state.francs -= next.cost;
+  state.corpsTier++;
+  playSound('cannon');
+  saveGame();
+  renderTab();
+  updateHUD();
 }
+
 function triggerPrestige() {
-if (state.totalFrancsEarned < 15000) return;
-const stars = state.prestigeStars + 1;
-const muted = state.muted;
-state = JSON.parse(JSON.stringify(DEFAULT_STATE));
-state.prestigeStars = stars;
-state.muted = muted;
-zombies = [];
-bullets = [];
-grenades = [];
-syncSoldiersWithState();
-startWave(1);
-saveGame();
-renderTab();
-updateHUD();
+  if (state.totalFrancsEarned < 15000) return;
+  const stars = state.prestigeStars + 1;
+  const muted = state.muted;
+  state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+  state.prestigeStars = stars;
+  state.muted = muted;
+  zombies = [];
+  bullets = [];
+  grenades = [];
+  syncSoldiersWithState();
+  startWave(1);
+  saveGame();
+  renderTab();
+  updateHUD();
 }
+
 document.getElementById('tab-content').addEventListener('click', (e) => {
-const buyBtn = e.target.closest('[data-buy-id]');
-if (buyBtn) {
-purchaseUpgrade(buyBtn.getAttribute('data-buy-id'));
-return;
-}
-if (e.target.id === 'btn-promote-corps') {
-promoteCorpsTier();
-return;
-}
-if (e.target.id === 'btn-prestige') {
-triggerPrestige();
-}
+  const buyBtn = e.target.closest('[data-buy-id]');
+  if (buyBtn) {
+    purchaseUpgrade(buyBtn.getAttribute('data-buy-id'));
+    return;
+  }
+  if (e.target.id === 'btn-promote-corps') {
+    promoteCorpsTier();
+    return;
+  }
+  if (e.target.id === 'btn-prestige') {
+    triggerPrestige();
+  }
 });
+
 document.querySelectorAll('.tab-btn').forEach(btn => {
-btn.addEventListener('click', () => {
-document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-btn.classList.add('active');
-activeTab = btn.getAttribute('data-tab');
-renderTab();
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeTab = btn.getAttribute('data-tab');
+    renderTab();
+  });
 });
-});
+
 document.getElementById('rally-btn').addEventListener('click', rallyReinforcements);
 document.getElementById('btn-save').addEventListener('click', () => saveGame(true));
 document.getElementById('btn-mute').addEventListener('click', () => {
-state.muted = !state.muted;
-saveGame();
-updateHUD();
+  state.muted = !state.muted;
+  saveGame();
+  updateHUD();
 });
 document.getElementById('btn-reset').addEventListener('click', () => {
-document.getElementById('reset-confirm-bar').style.display = 'flex';
+  document.getElementById('reset-confirm-bar').style.display = 'flex';
 });
 document.getElementById('btn-cancel-reset').addEventListener('click', () => {
-document.getElementById('reset-confirm-bar').style.display = 'none';
+  document.getElementById('reset-confirm-bar').style.display = 'none';
 });
 document.getElementById('btn-confirm-reset').addEventListener('click', () => {
-localStorage.removeItem(SAVE_KEY);
-state = JSON.parse(JSON.stringify(DEFAULT_STATE));
-overrunActive = false;
-document.getElementById('overrun-overlay').style.display = 'none';
-document.getElementById('reset-confirm-bar').style.display = 'none';
-zombies = [];
-bullets = [];
-grenades = [];
-syncSoldiersWithState();
-startWave(1);
-saveGame();
-renderTab();
-updateHUD();
+  localStorage.removeItem(SAVE_KEY);
+  state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+  overrunActive = false;
+  document.getElementById('overrun-overlay').style.display = 'none';
+  document.getElementById('reset-confirm-bar').style.display = 'none';
+  zombies = [];
+  bullets = [];
+  grenades = [];
+  syncSoldiersWithState();
+  startWave(1);
+  saveGame();
+  renderTab();
+  updateHUD();
 });
+
 loadGame();
 resizeCanvas();
 syncSoldiersWithState();
 startWave(state.wave);
 renderTab();
 updateHUD();
+
 let lastTime = performance.now();
 function loop(now) {
-const dt = Math.min(0.05, (now - lastTime) / 1000);
-lastTime = now;
-update(dt);
-draw();
-updateHUD();
-requestAnimationFrame(loop);
+  const dt = Math.min(0.05, (now - lastTime) / 1000);
+  lastTime = now;
+  update(dt);
+  draw();
+  updateHUD();
+  requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
+</script>
+</body>
+</html>
