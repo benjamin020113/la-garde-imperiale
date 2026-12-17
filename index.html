@@ -1218,50 +1218,6 @@ function drawZombie(z) {
 
   ctx.restore();
 }
-function draw() {
-  // Sky & Waterloo Battlefield Ground
-  const skyGrad = ctx.createLinearGradient(0, 0, 0, canvas.height * 0.42);
-  skyGrad.addColorStop(0, '#0f172a');
-  skyGrad.addColorStop(1, '#334155');
-  ctx.fillStyle = skyGrad;
-  ctx.fillRect(0, 0, canvas.width, canvas.height * 0.42);
-
-  const groundGrad = ctx.createLinearGradient(0, canvas.height * 0.42, 0, canvas.height);
-  groundGrad.addColorStop(0, '#273024');
-  groundGrad.addColorStop(1, '#181e16');
-  ctx.fillStyle = groundGrad;
-  ctx.fillRect(0, canvas.height * 0.42, canvas.width, canvas.height * 0.58);
-
-  // Barricade
-  const barX = canvas.width * 0.27;
-  if (!overrunActive) {
-    ctx.fillStyle = '#5c3a21';
-    ctx.fillRect(barX - 6, canvas.height * 0.43, 12, canvas.height * 0.48);
-    // Sharpened abatis stakes
-    ctx.strokeStyle = '#d97706';
-    ctx.lineWidth = 2;
-    for (let y = canvas.height * 0.45; y < canvas.height * 0.9; y += 22) {
-      ctx.beginPath();
-      ctx.moveTo(barX + 4, y);
-      ctx.lineTo(barX + 16, y - 5);
-      ctx.stroke();
-    }
-  } else {
-    barricadeDebris.forEach(d => {
-      ctx.save();
-      ctx.translate(d.x, d.y);
-      ctx.rotate(d.rot);
-      ctx.fillStyle = '#5c3a21';
-      ctx.fillRect(-d.len / 2, -3, d.len, 6);
-      ctx.restore();
-    });
-  }
-
-  // Drummer Boy
-  if (state.upgrades.drummer > 0) {
-    const dy = canvas.height * 0.41 + Math.sin(drummerTimer) * 1.5;
-    drawDrummerBoy(canvas.width * 0.13, dy, drummerTimer, overrunActive, overrunTimer / 4);
-  }
 function drawDrummerBoy(x, y, beatPhase, infected, infectProgress) {
   ctx.save();
   ctx.translate(x, y);
@@ -1376,6 +1332,51 @@ function drawDrummerBoy(x, y, beatPhase, infected, infectProgress) {
   ctx.restore();
 }
 
+function draw() {
+  // Sky & Waterloo Battlefield Ground
+  const skyGrad = ctx.createLinearGradient(0, 0, 0, canvas.height * 0.42);
+  skyGrad.addColorStop(0, '#0f172a');
+  skyGrad.addColorStop(1, '#334155');
+  ctx.fillStyle = skyGrad;
+  ctx.fillRect(0, 0, canvas.width, canvas.height * 0.42);
+
+  const groundGrad = ctx.createLinearGradient(0, canvas.height * 0.42, 0, canvas.height);
+  groundGrad.addColorStop(0, '#273024');
+  groundGrad.addColorStop(1, '#181e16');
+  ctx.fillStyle = groundGrad;
+  ctx.fillRect(0, canvas.height * 0.42, canvas.width, canvas.height * 0.58);
+
+  // Barricade
+  const barX = canvas.width * 0.27;
+  if (!overrunActive) {
+    ctx.fillStyle = '#5c3a21';
+    ctx.fillRect(barX - 6, canvas.height * 0.43, 12, canvas.height * 0.48);
+    // Sharpened abatis stakes
+    ctx.strokeStyle = '#d97706';
+    ctx.lineWidth = 2;
+    for (let y = canvas.height * 0.45; y < canvas.height * 0.9; y += 22) {
+      ctx.beginPath();
+      ctx.moveTo(barX + 4, y);
+      ctx.lineTo(barX + 16, y - 5);
+      ctx.stroke();
+    }
+  } else {
+    barricadeDebris.forEach(d => {
+      ctx.save();
+      ctx.translate(d.x, d.y);
+      ctx.rotate(d.rot);
+      ctx.fillStyle = '#5c3a21';
+      ctx.fillRect(-d.len / 2, -3, d.len, 6);
+      ctx.restore();
+    });
+  }
+
+  // Drummer Boy
+  if (state.upgrades.drummer > 0) {
+    const dy = canvas.height * 0.45 + Math.sin(drummerTimer) * 1.5;
+    drawDrummerBoy(canvas.width * 0.13, dy, drummerTimer, overrunActive, overrunTimer / 4);
+  }
+
   // Cannon
   if (state.upgrades.cannon > 0) {
     const cx = canvas.width * 0.14;
@@ -1394,18 +1395,18 @@ function drawDrummerBoy(x, y, beatPhase, infected, infectProgress) {
     drawNapoleonicSoldier(pos.x + s.shambleX, pos.y, s.recoil, s.infected, s.infectProgress);
   });
 
-// Zombies
-zombies.forEach(z => {
-  drawZombie(z);
-});
+  // Zombies
+  zombies.forEach(z => {
+    drawZombie(z);
+  });
 
-// Bullets & Grenades
-bullets.forEach(b => {
-  ctx.fillStyle = b.isCannon ? '#f97316' : b.isCrit ? '#fde047' : '#f8fafc';
-  ctx.beginPath();
-  ctx.arc(b.x, b.y, b.isCannon ? 6 : 3, 0, Math.PI * 2);
-  ctx.fill();
-});
+  // Bullets & Grenades
+  bullets.forEach(b => {
+    ctx.fillStyle = b.isCannon ? '#f97316' : b.isCrit ? '#fde047' : '#f8fafc';
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, b.isCannon ? 6 : 3, 0, Math.PI * 2);
+    ctx.fill();
+  });
 
   grenades.forEach(g => {
     const gx = g.x + (g.tx - g.x) * g.progress;
