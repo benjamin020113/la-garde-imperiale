@@ -6,10 +6,13 @@
 <title>La Garde Impériale: Undead Waterloo</title>
 <style>
   * {
-  -webkit-user-select: none;
-  user-select: none;
-  -webkit-touch-callout: none;
-}
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
   :root {
     --bg-dark: #11151c;
     --panel-bg: #1a202c;
@@ -22,7 +25,6 @@
     --text-main: #f1f5f9;
     --text-muted: #94a3b8;
   }
-  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
   body {
     background: var(--bg-dark);
     color: var(--text-main);
@@ -369,132 +371,121 @@ const DEFAULT_STATE = {
     supplyTrain: 0
   }
 };
-
 const UPGRADE_DEFS = {
-  armory: [
-    { id: 'caliber', name: 'Charleville Musket Caliber', baseCost: 25, scale: 1.48, max: 50, desc: 'Increases musket ball grain charge and base shot damage.' },
-    { id: 'reload', name: 'Prussian Reload Drill', baseCost: 35, scale: 1.52, max: 35, desc: 'Faster paper-cartridge loading and volley cadence.' },
-    { id: 'sights', name: 'Rifled Marksman Sights', baseCost: 90, scale: 1.65, max: 20, desc: 'Boosts critical headshot chance and round penetration.' },
-    { id: 'barricade', name: 'Timber Abatis & Bayonets', baseCost: 45, scale: 1.5, max: 40, desc: 'Reinforces barricade integrity and impales attackers on contact.' }
-  ],
-  regiment: [
-    { id: 'soldiers', name: 'Enlist Line Fusilier', baseCost: 60, scale: 2.05, max: 8, desc: 'Adds another uniformed soldier to your firing line (Max 8).' },
-    { id: 'drummer', name: 'Imperial Drummer Boy', baseCost: 180, scale: 1.85, max: 15, desc: 'Beats the Pas de Charge, accelerating squad reload speed.' },
-    { id: 'grenadier', name: 'Old Guard Grenadier', baseCost: 420, scale: 1.8, max: 15, desc: 'Lobs black-powder grenades that detonate clusters of undead.' },
-    { id: 'cannon', name: '12-Pounder Gribeauval Cannon', baseCost: 1100, scale: 1.9, max: 12, desc: 'Fires devastating canister & roundshot straight through zombie ranks.' }
-  ],
-  treasury: [
-    { id: 'bounty', name: 'Imperial Mint Bounties', baseCost: 75, scale: 1.62, max: 30, desc: 'Increases Francs awarded per undead elimination.' },
-    { id: 'warBonds', name: 'Parisian War Bonds', baseCost: 120, scale: 1.65, max: 30, desc: 'Generates steady passive Francs every second.' },
-    { id: 'supplyTrain', name: 'Imperial Supply Train', baseCost: 240, scale: 1.75, max: 20, desc: 'Grants wave-clear Franc bonuses and repairs barricade timber after waves.' }
-  ]
+armory: [
+{ id: 'caliber', name: 'Charleville Musket Caliber', baseCost: 25, scale: 1.48, max: 50, desc: 'Increases musket ball grain charge and base shot damage.' },
+{ id: 'reload', name: 'Prussian Reload Drill', baseCost: 35, scale: 1.52, max: 35, desc: 'Faster paper-cartridge loading and volley cadence.' },
+{ id: 'sights', name: 'Rifled Marksman Sights', baseCost: 90, scale: 1.65, max: 20, desc: 'Boosts critical headshot chance and round penetration.' },
+{ id: 'barricade', name: 'Timber Abatis & Bayonets', baseCost: 45, scale: 1.5, max: 40, desc: 'Reinforces barricade integrity and impales attackers on contact.' }
+],
+regiment: [
+{ id: 'soldiers', name: 'Enlist Line Fusilier', baseCost: 60, scale: 2.05, max: 8, desc: 'Adds another uniformed soldier to your firing line (Max 8).' },
+{ id: 'drummer', name: 'Imperial Drummer Boy', baseCost: 180, scale: 1.85, max: 15, desc: 'Beats the Pas de Charge, accelerating squad reload speed.' },
+{ id: 'grenadier', name: 'Old Guard Grenadier', baseCost: 420, scale: 1.8, max: 15, desc: 'Lobs black-powder grenades that detonate clusters of undead.' },
+{ id: 'cannon', name: '12-Pounder Gribeauval Cannon', baseCost: 1100, scale: 1.9, max: 12, desc: 'Fires devastating canister & roundshot straight through zombie ranks.' }
+],
+treasury: [
+{ id: 'bounty', name: 'Imperial Mint Bounties', baseCost: 75, scale: 1.62, max: 30, desc: 'Increases Francs awarded per undead elimination.' },
+{ id: 'warBonds', name: 'Parisian War Bonds', baseCost: 120, scale: 1.65, max: 30, desc: 'Generates steady passive Francs every second.' },
+{ id: 'supplyTrain', name: 'Imperial Supply Train', baseCost: 240, scale: 1.75, max: 20, desc: 'Grants wave-clear Franc bonuses and repairs barricade timber after waves.' }
+]
 };
-
 let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
 let activeTab = 'armory';
-
 function deepMergeState(saved) {
-  const merged = JSON.parse(JSON.stringify(DEFAULT_STATE));
-  if (!saved || typeof saved !== 'object') return merged;
-  if (typeof saved.francs === 'number' && isFinite(saved.francs)) merged.francs = Math.max(0, saved.francs);
-  if (typeof saved.totalFrancsEarned === 'number' && isFinite(saved.totalFrancsEarned)) merged.totalFrancsEarned = Math.max(0, saved.totalFrancsEarned);
-  if (typeof saved.totalKills === 'number' && isFinite(saved.totalKills)) merged.totalKills = Math.max(0, Math.floor(saved.totalKills));
-  if (typeof saved.wave === 'number' && isFinite(saved.wave)) merged.wave = Math.max(1, Math.floor(saved.wave));
-  if (typeof saved.corpsTier === 'number' && isFinite(saved.corpsTier)) merged.corpsTier = Math.min(CORPS_TIERS.length - 1, Math.max(0, Math.floor(saved.corpsTier)));
-  if (typeof saved.prestigeStars === 'number' && isFinite(saved.prestigeStars)) merged.prestigeStars = Math.max(0, Math.floor(saved.prestigeStars));
-  if (typeof saved.muted === 'boolean') merged.muted = saved.muted;
-  if (saved.upgrades && typeof saved.upgrades === 'object') {
-    for (const k of Object.keys(merged.upgrades)) {
-      if (typeof saved.upgrades[k] === 'number' && isFinite(saved.upgrades[k])) {
-        merged.upgrades[k] = Math.max(0, Math.floor(saved.upgrades[k]));
-      }
-    }
-  }
-  const maxHp = getMaxBarricadeHp(merged);
-  if (typeof saved.barricadeHp === 'number' && isFinite(saved.barricadeHp)) {
-    merged.barricadeHp = Math.min(maxHp, Math.max(1, saved.barricadeHp));
-  } else {
-    merged.barricadeHp = maxHp;
-  }
-  return merged;
+const merged = JSON.parse(JSON.stringify(DEFAULT_STATE));
+if (!saved || typeof saved !== 'object') return merged;
+if (typeof saved.francs === 'number' && isFinite(saved.francs)) merged.francs = Math.max(0, saved.francs);
+if (typeof saved.totalFrancsEarned === 'number' && isFinite(saved.totalFrancsEarned)) merged.totalFrancsEarned = Math.max(0, saved.totalFrancsEarned);
+if (typeof saved.totalKills === 'number' && isFinite(saved.totalKills)) merged.totalKills = Math.max(0, Math.floor(saved.totalKills));
+if (typeof saved.wave === 'number' && isFinite(saved.wave)) merged.wave = Math.max(1, Math.floor(saved.wave));
+if (typeof saved.corpsTier === 'number' && isFinite(saved.corpsTier)) merged.corpsTier = Math.min(CORPS_TIERS.length - 1, Math.max(0, Math.floor(saved.corpsTier)));
+if (typeof saved.prestigeStars === 'number' && isFinite(saved.prestigeStars)) merged.prestigeStars = Math.max(0, Math.floor(saved.prestigeStars));
+if (typeof saved.muted === 'boolean') merged.muted = saved.muted;
+if (saved.upgrades && typeof saved.upgrades === 'object') {
+for (const k of Object.keys(merged.upgrades)) {
+if (typeof saved.upgrades[k] === 'number' && isFinite(saved.upgrades[k])) {
+merged.upgrades[k] = Math.max(0, Math.floor(saved.upgrades[k]));
 }
-
+}
+}
+const maxHp = getMaxBarricadeHp(merged);
+if (typeof saved.barricadeHp === 'number' && isFinite(saved.barricadeHp)) {
+merged.barricadeHp = Math.min(maxHp, Math.max(1, saved.barricadeHp));
+} else {
+merged.barricadeHp = maxHp;
+}
+return merged;
+}
 function getMaxBarricadeHp(st = state) {
-  return 100 + st.upgrades.barricade * 45;
+return 100 + st.upgrades.barricade * 45;
 }
-
 function saveGame(showFeedback = false) {
-  try {
-    localStorage.setItem(SAVE_KEY, JSON.stringify(state));
-    if (showFeedback) {
-      const btn = document.getElementById('btn-save');
-      btn.textContent = 'Saved!';
-      setTimeout(() => { btn.textContent = 'Save'; }, 1000);
-    }
-  } catch (e) {}
+try {
+localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+if (showFeedback) {
+const btn = document.getElementById('btn-save');
+btn.textContent = 'Saved!';
+setTimeout(() => { btn.textContent = 'Save'; }, 1000);
 }
-
+} catch (e) {}
+}
 function loadGame() {
-  try {
-    const raw = localStorage.getItem(SAVE_KEY);
-    if (raw) {
-      state = deepMergeState(JSON.parse(raw));
-    }
-  } catch (e) {
-    state = JSON.parse(JSON.stringify(DEFAULT_STATE));
-  }
+try {
+const raw = localStorage.getItem(SAVE_KEY);
+if (raw) {
+state = deepMergeState(JSON.parse(raw));
 }
-
-// Web Audio Procedural Sound Engine
+} catch (e) {
+state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+}
+}
 let audioCtx = null;
 function playSound(type) {
-  if (state.muted) return;
-  try {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-    const now = audioCtx.currentTime;
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-
-    if (type === 'musket') {
-      osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(220, now);
-      osc.frequency.exponentialRampToValueAtTime(45, now + 0.14);
-      gain.gain.setValueAtTime(0.12, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
-      osc.start(now);
-      osc.stop(now + 0.15);
-    } else if (type === 'cannon') {
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(110, now);
-      osc.frequency.exponentialRampToValueAtTime(28, now + 0.35);
-      gain.gain.setValueAtTime(0.24, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
-      osc.start(now);
-      osc.stop(now + 0.37);
-    } else if (type === 'coin') {
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(980, now);
-      osc.frequency.setValueAtTime(1320, now + 0.05);
-      gain.gain.setValueAtTime(0.06, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
-      osc.start(now);
-      osc.stop(now + 0.15);
-    } else if (type === 'breach') {
-      osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(95, now);
-      osc.frequency.linearRampToValueAtTime(36, now + 0.55);
-      gain.gain.setValueAtTime(0.22, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.58);
-      osc.start(now);
-      osc.stop(now + 0.6);
-    }
-  } catch (e) {}
+if (state.muted) return;
+try {
+if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+if (audioCtx.state === 'suspended') audioCtx.resume();
+const now = audioCtx.currentTime;
+const osc = audioCtx.createOscillator();
+const gain = audioCtx.createGain();
+osc.connect(gain);
+gain.connect(audioCtx.destination);
+if (type === 'musket') {
+osc.type = 'sawtooth';
+osc.frequency.setValueAtTime(220, now);
+osc.frequency.exponentialRampToValueAtTime(45, now + 0.14);
+gain.gain.setValueAtTime(0.12, now);
+gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+osc.start(now);
+osc.stop(now + 0.15);
+} else if (type === 'cannon') {
+osc.type = 'triangle';
+osc.frequency.setValueAtTime(110, now);
+osc.frequency.exponentialRampToValueAtTime(28, now + 0.35);
+gain.gain.setValueAtTime(0.24, now);
+gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+osc.start(now);
+osc.stop(now + 0.37);
+} else if (type === 'coin') {
+osc.type = 'sine';
+osc.frequency.setValueAtTime(980, now);
+osc.frequency.setValueAtTime(1320, now + 0.05);
+gain.gain.setValueAtTime(0.06, now);
+gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+osc.start(now);
+osc.stop(now + 0.15);
+} else if (type === 'breach') {
+osc.type = 'sawtooth';
+osc.frequency.setValueAtTime(95, now);
+osc.frequency.linearRampToValueAtTime(36, now + 0.55);
+gain.gain.setValueAtTime(0.22, now);
+gain.gain.exponentialRampToValueAtTime(0.001, now + 0.58);
+osc.start(now);
+osc.stop(now + 0.6);
 }
-
-// Canvas & Entities
+} catch (e) {}
+}
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 
@@ -558,7 +549,8 @@ function getBountyMult() {
 
 function getUpgradeCost(item) {
   const lvl = state.upgrades[item.id];
-  return Math.floor(item.baseCost * Math.pow(item.scale, item.id === 'caliber' || item.id === 'reload' || item.id === 'barricade' || item.id === 'soldiers' ? lvl - 1 : lvl));
+  const offset = (item.id === 'caliber' || item.id === 'reload' || item.id === 'barricade' || item.id === 'soldiers') ? lvl - 1 : lvl;
+  return Math.floor(item.baseCost * Math.pow(item.scale, offset));
 }
 
 function syncSoldiersWithState() {
@@ -697,7 +689,7 @@ function spawnSmoke(x, y, count = 6) {
 
 function fireMusket(sx, sy, target) {
   const dx = target.x - sx;
-  const dy = target.y - sy;
+  const dy = (target.y - 12) - sy;
   const dist = Math.hypot(dx, dy) || 1;
   const speed = 640;
   const isCrit = Math.random() < getCritChance();
@@ -810,7 +802,6 @@ function update(dt) {
     return;
   }
 
-  // Wave spawning
   if (waveZombiesRemaining > 0) {
     waveSpawnTimer -= dt;
     if (waveSpawnTimer <= 0) {
@@ -833,7 +824,6 @@ function update(dt) {
     }
   }
 
-  // Soldiers firing
   const reloadTime = getReloadTime();
   soldiers.forEach((s, idx) => {
     if (s.recoil > 0) s.recoil = Math.max(0, s.recoil - dt * 28);
@@ -847,12 +837,10 @@ function update(dt) {
     }
   });
 
-  // Drummer boy visual pulse
   if (state.upgrades.drummer > 0) {
     drummerTimer += dt * (2 + state.upgrades.drummer * 0.2);
   }
 
-  // Grenadier
   if (state.upgrades.grenadier > 0 && zombies.length > 0) {
     grenadierTimer -= dt;
     if (grenadierTimer <= 0) {
@@ -869,127 +857,115 @@ function update(dt) {
     }
   }
 
-  // Cannon
   if (state.upgrades.cannon > 0 && zombies.length > 0) {
-    cannonTimer -= dt;
-    if (cannonTimer <= 0) {
-      cannonTimer = Math.max(1.5, 5.0 - state.upgrades.cannon * 0.22);
-      const cx = canvas.width * 0.14;
-      const cy = canvas.height * 0.84;
-      bullets.push({
-        x: cx + 28,
-        y: cy - 8,
-        vx: 540,
-        vy: -15,
-        dmg: getShotDamage() * (3.2 + state.upgrades.cannon * 0.8),
-        isCrit: true,
-        pierceLeft: 6 + state.upgrades.cannon,
-        hitIds: new Set(),
-        isCannon: true
-      });
-      spawnSmoke(cx + 30, cy - 8, 12);
-      playSound('cannon');
-    }
-  }
-
-  // Update grenades
-  for (let i = grenades.length - 1; i >= 0; i--) {
-    const g = grenades[i];
-    g.progress += dt * 1.45;
-    if (g.progress >= 1) {
-      spawnSmoke(g.tx, g.ty, 14);
-      playSound('cannon');
-      for (let j = zombies.length - 1; j >= 0; j--) {
-        const z = zombies[j];
-        if (Math.hypot(z.x - g.tx, z.y - g.ty) <= 78) {
-          damageZombie(j, g.dmg, true);
-        }
-      }
-      grenades.splice(i, 1);
-    }
-  }
-
-  // Update bullets
-  for (let i = bullets.length - 1; i >= 0; i--) {
-    const b = bullets[i];
-    b.x += b.vx * dt;
-    b.y += b.vy * dt;
-    if (b.x > canvas.width + 40 || b.y < -40 || b.y > canvas.height + 40) {
-      bullets.splice(i, 1);
-      continue;
-    }
-    for (let j = zombies.length - 1; j >= 0; j--) {
-      const z = zombies[j];
-      if (b.hitIds.has(z)) continue;
-
-      // Rectangular hitbox matching the zombie sprite (feet at +18, head/shako at -38)
-      const pad = b.isCannon ? 12 : 5;
-      const halfW = (z.kind === 'brute' ? 13 : 10) + pad;
-      const topY = z.y - (z.kind === 'general' ? 42 : 36) - pad;
-      const botY = z.y + 18 + pad;
-
-      if (
-        b.x >= z.x - halfW &&
-        b.x <= z.x + halfW &&
-        b.y >= topY &&
-        b.y <= botY
-      ) {
-        b.hitIds.add(z);
-        damageZombie(j, b.dmg, b.isCrit);
-        if (b.pierceLeft > 0) {
-          b.pierceLeft--;
-        } else {
-          bullets.splice(i, 1);
-          break;
-        }
-      }
-    }
-   
-  // Update zombies
-  const barricadeX = canvas.width * 0.27;
-  for (let i = zombies.length - 1; i >= 0; i--) {
-    const z = zombies[i];
-    z.wobble += dt * 6;
-    if (z.x > barricadeX + z.radius) {
-      z.x -= z.speed * dt;
-    } else {
-      z.attackTimer += dt;
-      if (z.attackTimer >= 0.85) {
-        z.attackTimer = 0;
-        const dmgToBarricade = z.kind === 'general' ? 22 : z.kind === 'brute' ? 14 : 7;
-        state.barricadeHp = Math.max(0, state.barricadeHp - dmgToBarricade);
-        // Bayonet counter-damage
-        const bayonetDmg = state.upgrades.barricade * 4;
-        damageZombie(i, bayonetDmg, false);
-        if (state.barricadeHp <= 0) {
-          triggerOverrunSequence();
-          break;
-        }
-      }
-    }
-  }
+cannonTimer -= dt;
+if (cannonTimer <= 0) {
+cannonTimer = Math.max(1.5, 5.0 - state.upgrades.cannon * 0.22);
+const cx = canvas.width * 0.14;
+const cy = canvas.height * 0.84;
+bullets.push({
+x: cx + 28,
+y: cy - 8,
+vx: 540,
+vy: -15,
+dmg: getShotDamage() * (3.2 + state.upgrades.cannon * 0.8),
+isCrit: true,
+pierceLeft: 6 + state.upgrades.cannon,
+hitIds: new Set(),
+isCannon: true
+});
+spawnSmoke(cx + 30, cy - 8, 12);
+playSound('cannon');
 }
-
+}
+for (let i = grenades.length - 1; i >= 0; i--) {
+const g = grenades[i];
+g.progress += dt * 1.45;
+if (g.progress >= 1) {
+spawnSmoke(g.tx, g.ty, 14);
+playSound('cannon');
+for (let j = zombies.length - 1; j >= 0; j--) {
+const z = zombies[j];
+if (Math.hypot(z.x - g.tx, z.y - g.ty) <= 78) {
+damageZombie(j, g.dmg, true);
+}
+}
+grenades.splice(i, 1);
+}
+}
+for (let i = bullets.length - 1; i >= 0; i--) {
+const b = bullets[i];
+b.x += b.vx * dt;
+b.y += b.vy * dt;
+if (b.x > canvas.width + 40 || b.y < -40 || b.y > canvas.height + 40) {
+bullets.splice(i, 1);
+continue;
+}
+for (let j = zombies.length - 1; j >= 0; j--) {
+const z = zombies[j];
+if (b.hitIds.has(z)) continue;
+const pad = b.isCannon ? 12 : 5;
+const halfW = (z.kind === 'brute' ? 13 : 10) + pad;
+const topY = z.y - (z.kind === 'general' ? 42 : 36) - pad;
+const botY = z.y + 18 + pad;
+if (
+b.x >= z.x - halfW &&
+b.x <= z.x + halfW &&
+b.y >= topY &&
+b.y <= botY
+) {
+b.hitIds.add(z);
+damageZombie(j, b.dmg, b.isCrit);
+if (b.pierceLeft > 0) {
+b.pierceLeft--;
+} else {
+bullets.splice(i, 1);
+break;
+}
+}
+}
+}
+const barricadeX = canvas.width * 0.27;
+for (let i = zombies.length - 1; i >= 0; i--) {
+const z = zombies[i];
+z.wobble += dt * 6;
+if (z.x > barricadeX + z.radius) {
+z.x -= z.speed * dt;
+} else {
+z.attackTimer += dt;
+if (z.attackTimer >= 0.85) {
+z.attackTimer = 0;
+const dmgToBarricade = z.kind === 'general' ? 22 : z.kind === 'brute' ? 14 : 7;
+state.barricadeHp = Math.max(0, state.barricadeHp - dmgToBarricade);
+const bayonetDmg = state.upgrades.barricade * 4;
+damageZombie(i, bayonetDmg, false);
+if (state.barricadeHp <= 0) {
+triggerOverrunSequence();
+break;
+}
+}
+}
+}
+}
 function damageZombie(index, amount, isCrit) {
-  const z = zombies[index];
-  if (!z) return;
-  z.hp -= amount;
-  floatingTexts.push({
-    x: z.x + (Math.random() - 0.5) * 14,
-    y: z.y - z.radius - 4,
-    text: `${Math.round(amount)}${isCrit ? '!' : ''}`,
-    color: isCrit ? '#f87171' : '#e2e8f0',
-    life: 0.65
-  });
-  if (z.hp <= 0) {
-    state.totalKills++;
-    const francsGained = z.reward * getBountyMult();
-    addFrancs(francsGained, z.x, z.y - 16);
-    playSound('coin');
-    zombies.splice(index, 1);
-  }
+const z = zombies[index];
+if (!z) return;
+z.hp -= amount;
+floatingTexts.push({
+x: z.x + (Math.random() - 0.5) * 14,
+y: z.y - z.radius - 4,
+text: ${Math.round(amount)}${isCrit ? '!' : ''},
+color: isCrit ? '#f87171' : '#e2e8f0',
+life: 0.65
+});
+if (z.hp <= 0) {
+state.totalKills++;
+const francsGained = z.reward * getBountyMult();
+addFrancs(francsGained, z.x, z.y - 16);
+playSound('coin');
+zombies.splice(index, 1);
 }
-
+}
 function getSoldierPos(index, total) {
   const topY = canvas.height * 0.46;
   const botY = canvas.height * 0.85;
@@ -1008,16 +984,13 @@ function drawNapoleonicSoldier(x, y, recoil, infected, infectProgress) {
   }
 
   const tier = state.corpsTier;
-  // Legs
   ctx.fillStyle = infected ? '#4b5563' : '#f8fafc';
   ctx.fillRect(-5, 4, 4, 14);
   ctx.fillRect(2, 4, 4, 14);
 
-  // Coat (Prussian Blue)
   ctx.fillStyle = infected ? '#1e3a2f' : '#1d4ed8';
   ctx.fillRect(-7, -11, 15, 16);
 
-  // White crossbelts
   ctx.strokeStyle = infected ? '#9ca3af' : '#ffffff';
   ctx.lineWidth = 2;
   ctx.beginPath();
@@ -1027,14 +1000,12 @@ function drawNapoleonicSoldier(x, y, recoil, infected, infectProgress) {
   ctx.lineTo(-6, 4);
   ctx.stroke();
 
-  // Epaulettes for Moyenne / Vieille Garde
   if (tier >= 3 && !infected) {
     ctx.fillStyle = tier === 4 ? '#facc15' : '#ef4444';
     ctx.fillRect(-9, -11, 4, 4);
     ctx.fillRect(6, -11, 4, 4);
   }
 
-  // Head
   ctx.fillStyle = infected ? '#6ee7b7' : '#fed7aa';
   ctx.beginPath();
   ctx.arc(1, -16, 5.5, 0, Math.PI * 2);
@@ -1045,9 +1016,7 @@ function drawNapoleonicSoldier(x, y, recoil, infected, infectProgress) {
     ctx.fillRect(2, -17, 2.5, 2.5);
   }
 
-  // Headgear by Corps Tier
   if (tier === 0) {
-    // Garde Nationale Tricolore Bicorne
     ctx.fillStyle = '#0f172a';
     ctx.beginPath();
     ctx.moveTo(-10, -20);
@@ -1060,18 +1029,15 @@ function drawNapoleonicSoldier(x, y, recoil, infected, infectProgress) {
     ctx.arc(3, -23, 2, 0, Math.PI * 2);
     ctx.fill();
   } else if (tier <= 3) {
-    // Shako (Ligne, Jeune Garde, Moyenne Garde)
     ctx.fillStyle = '#0f172a';
     ctx.fillRect(-5, -29, 12, 9);
     ctx.fillStyle = '#facc15';
     ctx.fillRect(0, -26, 3, 4);
     if (tier >= 2) {
-      // Plume
       ctx.fillStyle = tier === 2 ? '#ef4444' : '#ffffff';
       ctx.fillRect(-1, -35, 3, 6);
     }
   } else {
-    // Vieille Garde Bearskin Bonnet
     ctx.fillStyle = '#090d16';
     ctx.beginPath();
     ctx.roundRect(-6, -36, 14, 16, 6);
@@ -1082,7 +1048,6 @@ function drawNapoleonicSoldier(x, y, recoil, infected, infectProgress) {
     ctx.fillRect(-5, -34, 2.5, 9);
   }
 
-  // Charleville Musket & Bayonet
   if (!infected || infectProgress < 0.4) {
     ctx.strokeStyle = '#78350f';
     ctx.lineWidth = 3;
@@ -1102,6 +1067,105 @@ function drawNapoleonicSoldier(x, y, recoil, infected, infectProgress) {
   ctx.restore();
 }
 
+function drawDrummerBoy(x, y, beatPhase, infected, infectProgress) {
+  ctx.save();
+  ctx.translate(x, y);
+  if (infected && infectProgress > 0.35) {
+    ctx.rotate(0.22 * infectProgress);
+  }
+
+  ctx.scale(0.92, 0.92);
+
+  ctx.fillStyle = infected ? '#4b5563' : '#f8fafc';
+  ctx.fillRect(-5, 4, 4, 14);
+  ctx.fillRect(2, 4, 4, 14);
+
+  ctx.fillStyle = infected ? '#1e3a2f' : '#1d4ed8';
+  ctx.fillRect(-7, -11, 15, 16);
+
+  ctx.fillStyle = infected ? '#9ca3af' : '#facc15';
+  ctx.fillRect(-5, -9, 11, 2);
+  ctx.fillRect(-5, -5, 11, 2);
+  ctx.fillRect(-5, -1, 11, 2);
+
+  ctx.fillStyle = infected ? '#6ee7b7' : '#fed7aa';
+  ctx.beginPath();
+  ctx.arc(1, -16, 5.5, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(-5, -29, 12, 9);
+  ctx.fillStyle = '#facc15';
+  ctx.fillRect(0, -26, 3, 4);
+  ctx.fillStyle = '#ef4444';
+  ctx.beginPath();
+  ctx.arc(1, -31, 3, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.strokeStyle = infected ? '#9ca3af' : '#f8fafc';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(-6, -10);
+  ctx.lineTo(10, 2);
+  ctx.stroke();
+
+  ctx.save();
+  ctx.translate(11, 2);
+  ctx.rotate(0.28);
+
+  ctx.fillStyle = '#d97706';
+  ctx.fillRect(-7, -7, 14, 14);
+
+  ctx.fillStyle = '#1e3a8a';
+  ctx.fillRect(-8, -8, 16, 2.5);
+  ctx.fillRect(-8, 5.5, 16, 2.5);
+
+  ctx.strokeStyle = '#f8fafc';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(-6, -5.5);
+  ctx.lineTo(-3, 5.5);
+  ctx.lineTo(0, -5.5);
+  ctx.lineTo(3, 5.5);
+  ctx.lineTo(6, -5.5);
+  ctx.stroke();
+
+  ctx.fillStyle = '#fef3c7';
+  ctx.fillRect(-7, -9, 14, 2);
+  ctx.restore();
+
+  const leftStick = Math.sin(beatPhase * 12) * 0.45;
+  const rightStick = -Math.sin(beatPhase * 12) * 0.45;
+
+  ctx.save();
+  ctx.translate(2, -7);
+  ctx.rotate(leftStick);
+  ctx.fillStyle = infected ? '#1e3a2f' : '#1d4ed8';
+  ctx.fillRect(0, -2, 8, 4);
+  ctx.strokeStyle = '#fde68a';
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.moveTo(7, 0);
+  ctx.lineTo(15, 3);
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.save();
+  ctx.translate(4, -5);
+  ctx.rotate(rightStick);
+  ctx.fillStyle = infected ? '#1e3a2f' : '#1d4ed8';
+  ctx.fillRect(0, -2, 8, 4);
+  ctx.strokeStyle = '#fde68a';
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.moveTo(7, 0);
+  ctx.lineTo(14, 2);
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.restore();
+}
+
 function drawZombie(z) {
   ctx.save();
   ctx.translate(z.x, z.y + Math.sin(z.wobble) * 2);
@@ -1110,16 +1174,13 @@ function drawZombie(z) {
   const isGeneral = z.kind === 'general';
   const isBrute = z.kind === 'brute';
 
-  // Uniform colors
   const coat = isGeneral ? '#581c25' :
                isBrute ? '#3f6212' : '#263b32';
 
   const trousers = isGeneral ? '#292524' : '#57534e';
   const skin = isGeneral ? '#64748b' : '#6b9274';
 
-  // Legs - animated marching
   ctx.fillStyle = trousers;
-
   ctx.save();
   ctx.translate(-4, 3);
   ctx.rotate(walk);
@@ -1137,24 +1198,19 @@ function drawZombie(z) {
   ctx.fillRect(-4, 12, 9, 4);
   ctx.restore();
 
-  // Torso - military coat
   ctx.fillStyle = coat;
   ctx.fillRect(-9, -19, 18, 23);
 
-  // Coat buttons
   ctx.fillStyle = '#e2b857';
   for (let i = 0; i < 3; i++) {
     ctx.fillRect(-1, -15 + i * 6, 2, 2);
   }
 
-  // Torn uniform details
   ctx.fillStyle = '#64748b';
   ctx.fillRect(-8, -2, 5, 3);
   ctx.fillRect(4, -17, 4, 3);
 
-  // Arms - swinging while walking
   ctx.fillStyle = coat;
-
   ctx.save();
   ctx.translate(-9, -15);
   ctx.rotate(-walk - 0.25);
@@ -1172,38 +1228,31 @@ function drawZombie(z) {
   ctx.fillRect(-3, 14, 6, 5);
   ctx.restore();
 
-  // Block-shaped head
   ctx.fillStyle = skin;
   ctx.fillRect(-6, -31, 12, 12);
 
-  // Shako / military headgear
   ctx.fillStyle = '#111827';
   ctx.fillRect(-7, -37, 14, 7);
   ctx.fillRect(-5, -40, 10, 4);
 
-  // Brass shako badge
   ctx.fillStyle = '#e2b857';
   ctx.fillRect(-1, -35, 3, 3);
 
-  // Glowing undead eyes
   ctx.fillStyle = '#fef08a';
   ctx.fillRect(-4, -27, 2, 2);
   ctx.fillRect(3, -27, 2, 2);
 
-  // General's red plume
   if (isGeneral) {
     ctx.fillStyle = '#dc2626';
     ctx.fillRect(-1, -45, 4, 7);
   }
 
-  // Brute's larger shoulders
   if (isBrute) {
     ctx.fillStyle = '#365314';
     ctx.fillRect(-12, -19, 4, 9);
     ctx.fillRect(9, -19, 4, 9);
   }
 
-  // Health bar
   const bw = 30;
   ctx.fillStyle = '#0f172a';
   ctx.fillRect(-bw / 2, -49, bw, 4);
@@ -1218,122 +1267,8 @@ function drawZombie(z) {
 
   ctx.restore();
 }
-function drawDrummerBoy(x, y, beatPhase, infected, infectProgress) {
-  ctx.save();
-  ctx.translate(x, y);
-  if (infected && infectProgress > 0.35) {
-    ctx.rotate(0.22 * infectProgress);
-  }
-
-  // Slightly smaller stature for the drummer boy
-  ctx.scale(0.92, 0.92);
-
-  // Legs
-  ctx.fillStyle = infected ? '#4b5563' : '#f8fafc';
-  ctx.fillRect(-5, 4, 4, 14);
-  ctx.fillRect(2, 4, 4, 14);
-
-  // Coat (Imperial Blue with Gold Drummer Lace)
-  ctx.fillStyle = infected ? '#1e3a2f' : '#1d4ed8';
-  ctx.fillRect(-7, -11, 15, 16);
-
-  // Gold horizontal lace bars on chest
-  ctx.fillStyle = infected ? '#9ca3af' : '#facc15';
-  ctx.fillRect(-5, -9, 11, 2);
-  ctx.fillRect(-5, -5, 11, 2);
-  ctx.fillRect(-5, -1, 11, 2);
-
-  // Head
-  ctx.fillStyle = infected ? '#6ee7b7' : '#fed7aa';
-  ctx.beginPath();
-  ctx.arc(1, -16, 5.5, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Shako with Red Pom-Pom
-  ctx.fillStyle = '#0f172a';
-  ctx.fillRect(-5, -29, 12, 9);
-  ctx.fillStyle = '#facc15';
-  ctx.fillRect(0, -26, 3, 4);
-  ctx.fillStyle = '#ef4444';
-  ctx.beginPath();
-  ctx.arc(1, -31, 3, 0, Math.PI * 2);
-  ctx.fill();
-
-  // White Leather Drum Sling (over shoulder)
-  ctx.strokeStyle = infected ? '#9ca3af' : '#f8fafc';
-  ctx.lineWidth = 2.5;
-  ctx.beginPath();
-  ctx.moveTo(-6, -10);
-  ctx.lineTo(10, 2);
-  ctx.stroke();
-
-  // Napoleonic Snare Drum (angled at hip)
-  ctx.save();
-  ctx.translate(11, 2);
-  ctx.rotate(0.28);
-
-  // Brass Drum Shell
-  ctx.fillStyle = '#d97706';
-  ctx.fillRect(-7, -7, 14, 14);
-
-  // Blue Rim Hoops
-  ctx.fillStyle = '#1e3a8a';
-  ctx.fillRect(-8, -8, 16, 2.5);
-  ctx.fillRect(-8, 5.5, 16, 2.5);
-
-  // Zig-zag Tension Ropes
-  ctx.strokeStyle = '#f8fafc';
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.moveTo(-6, -5.5);
-  ctx.lineTo(-3, 5.5);
-  ctx.lineTo(0, -5.5);
-  ctx.lineTo(3, 5.5);
-  ctx.lineTo(6, -5.5);
-  ctx.stroke();
-
-  // Drumhead Top
-  ctx.fillStyle = '#fef3c7';
-  ctx.fillRect(-7, -9, 14, 2);
-  ctx.restore();
-
-  // Animated Arms & Drumsticks beating the drum
-  const leftStick = Math.sin(beatPhase * 12) * 0.45;
-  const rightStick = -Math.sin(beatPhase * 12) * 0.45;
-
-  // Left Arm + Stick
-  ctx.save();
-  ctx.translate(2, -7);
-  ctx.rotate(leftStick);
-  ctx.fillStyle = infected ? '#1e3a2f' : '#1d4ed8';
-  ctx.fillRect(0, -2, 8, 4);
-  ctx.strokeStyle = '#fde68a';
-  ctx.lineWidth = 1.8;
-  ctx.beginPath();
-  ctx.moveTo(7, 0);
-  ctx.lineTo(15, 3);
-  ctx.stroke();
-  ctx.restore();
-
-  // Right Arm + Stick
-  ctx.save();
-  ctx.translate(4, -5);
-  ctx.rotate(rightStick);
-  ctx.fillStyle = infected ? '#1e3a2f' : '#1d4ed8';
-  ctx.fillRect(0, -2, 8, 4);
-  ctx.strokeStyle = '#fde68a';
-  ctx.lineWidth = 1.8;
-  ctx.beginPath();
-  ctx.moveTo(7, 0);
-  ctx.lineTo(14, 2);
-  ctx.stroke();
-  ctx.restore();
-
-  ctx.restore();
-}
 
 function draw() {
-  // Sky & Waterloo Battlefield Ground
   const skyGrad = ctx.createLinearGradient(0, 0, 0, canvas.height * 0.42);
   skyGrad.addColorStop(0, '#0f172a');
   skyGrad.addColorStop(1, '#334155');
@@ -1346,12 +1281,10 @@ function draw() {
   ctx.fillStyle = groundGrad;
   ctx.fillRect(0, canvas.height * 0.42, canvas.width, canvas.height * 0.58);
 
-  // Barricade
   const barX = canvas.width * 0.27;
   if (!overrunActive) {
     ctx.fillStyle = '#5c3a21';
     ctx.fillRect(barX - 6, canvas.height * 0.43, 12, canvas.height * 0.48);
-    // Sharpened abatis stakes
     ctx.strokeStyle = '#d97706';
     ctx.lineWidth = 2;
     for (let y = canvas.height * 0.45; y < canvas.height * 0.9; y += 22) {
@@ -1371,13 +1304,11 @@ function draw() {
     });
   }
 
-  // Drummer Boy
   if (state.upgrades.drummer > 0) {
     const dy = canvas.height * 0.45 + Math.sin(drummerTimer) * 1.5;
     drawDrummerBoy(canvas.width * 0.13, dy, drummerTimer, overrunActive, overrunTimer / 4);
   }
 
-  // Cannon
   if (state.upgrades.cannon > 0) {
     const cx = canvas.width * 0.14;
     const cy = canvas.height * 0.85;
@@ -1389,18 +1320,15 @@ function draw() {
     ctx.fillRect(cx - 4, cy - 12, 28, 8);
   }
 
-  // Soldiers
   soldiers.forEach((s, idx) => {
     const pos = getSoldierPos(idx, soldiers.length);
     drawNapoleonicSoldier(pos.x + s.shambleX, pos.y, s.recoil, s.infected, s.infectProgress);
   });
 
-  // Zombies
   zombies.forEach(z => {
     drawZombie(z);
   });
 
-  // Bullets & Grenades
   bullets.forEach(b => {
     ctx.fillStyle = b.isCannon ? '#f97316' : b.isCrit ? '#fde047' : '#f8fafc';
     ctx.beginPath();
@@ -1418,7 +1346,6 @@ function draw() {
     ctx.fill();
   });
 
-  // Particles
   particles.forEach(p => {
     ctx.fillStyle = `rgba(${p.color}, ${Math.max(0, p.alpha)})`;
     ctx.beginPath();
@@ -1426,7 +1353,6 @@ function draw() {
     ctx.fill();
   });
 
-  // Floating texts
   ctx.font = 'bold 13px sans-serif';
   ctx.textAlign = 'center';
   floatingTexts.forEach(ft => {
@@ -1444,236 +1370,170 @@ function getCurrentRank() {
 }
 
 function updateHUD() {
-  document.getElementById('hud-francs').textContent = Math.floor(state.francs).toLocaleString();
-  document.getElementById('hud-wave').textContent = state.wave;
-  document.getElementById('hud-hp').textContent = `${Math.ceil(state.barricadeHp)}/${getMaxBarricadeHp()}`;
-  document.getElementById('hud-corps').textContent = CORPS_TIERS[state.corpsTier].name;
-  document.getElementById('hud-rank').textContent = getCurrentRank().title;
-  document.getElementById('hud-stars').textContent = state.prestigeStars;
-  document.getElementById('btn-mute').textContent = state.muted ? 'Sound: OFF' : 'Sound: ON';
-
-  // Refresh button disabled states without destroying DOM
-  document.querySelectorAll('[data-buy-id]').forEach(btn => {
-    const id = btn.getAttribute('data-buy-id');
-    const allItems = [...UPGRADE_DEFS.armory, ...UPGRADE_DEFS.regiment, ...UPGRADE_DEFS.treasury];
-    const item = allItems.find(x => x.id === id);
-    if (item) {
-      const maxed = state.upgrades[id] >= item.max;
-      const cost = getUpgradeCost(item);
-      btn.disabled = maxed || state.francs < cost;
-    }
-  });
-  const corpsBtn = document.getElementById('btn-promote-corps');
-  if (corpsBtn && state.corpsTier < CORPS_TIERS.length - 1) {
-    const nextTier = CORPS_TIERS[state.corpsTier + 1];
-    corpsBtn.disabled = state.francs < nextTier.cost;
-  }
+document.getElementById('hud-francs').textContent = Math.floor(state.francs).toLocaleString();
+document.getElementById('hud-wave').textContent = state.wave;
+document.getElementById('hud-hp').textContent = ${Math.ceil(state.barricadeHp)}/${getMaxBarricadeHp()};
+document.getElementById('hud-corps').textContent = CORPS_TIERS[state.corpsTier].name;
+document.getElementById('hud-rank').textContent = getCurrentRank().title;
+document.getElementById('hud-stars').textContent = state.prestigeStars;
+document.getElementById('btn-mute').textContent = state.muted ? 'Sound: OFF' : 'Sound: ON';
+document.querySelectorAll('[data-buy-id]').forEach(btn => {
+const id = btn.getAttribute('data-buy-id');
+const allItems = [...UPGRADE_DEFS.armory, ...UPGRADE_DEFS.regiment, ...UPGRADE_DEFS.treasury];
+const item = allItems.find(x => x.id === id);
+if (item) {
+const maxed = state.upgrades[id] >= item.max;
+const cost = getUpgradeCost(item);
+btn.disabled = maxed || state.francs < cost;
 }
-
+});
+const corpsBtn = document.getElementById('btn-promote-corps');
+if (corpsBtn && state.corpsTier < CORPS_TIERS.length - 1) {
+const nextTier = CORPS_TIERS[state.corpsTier + 1];
+corpsBtn.disabled = state.francs < nextTier.cost;
+}
+}
 function renderTab() {
-  const container = document.getElementById('tab-content');
-  container.innerHTML = '';
-
-  if (activeTab === 'regiment') {
-    const cur = CORPS_TIERS[state.corpsTier];
-    const next = CORPS_TIERS[state.corpsTier + 1];
-    const pipsHtml = CORPS_TIERS.map((_, i) => `<div class="pip ${i <= state.corpsTier ? 'filled' : ''}"></div>`).join('');
-    const corpsCard = document.createElement('div');
-    corpsCard.className = 'card corps-card';
-    corpsCard.innerHTML = `
-      <div class="card-header">
-        <span class="card-title">Imperial Corps Formation</span>
-        <span class="card-lvl">Tier ${state.corpsTier + 1} / ${CORPS_TIERS.length}</span>
-      </div>
-      <div class="pips">${pipsHtml}</div>
-      <div class="card-desc"><strong>Active: ${cur.name}</strong> — ${cur.desc}</div>
-      <div class="card-footer">
-        <span class="card-stat">DMG ${cur.dmgMult}x | Reload ${cur.reloadMult}x | +${Math.round(cur.bountyBonus * 100)}% F</span>
-        ${next
-          ? `<button id="btn-promote-corps" class="buy-btn" ${state.francs < next.cost ? 'disabled' : ''}>Promote to ${next.name} (${next.cost.toLocaleString()} F)</button>`
-          : `<button class="buy-btn" disabled>Vieille Garde Reached</button>`}
-      </div>
-    `;
-    container.appendChild(corpsCard);
-  }
-
-  if (activeTab === 'command') {
-    const rank = getCurrentRank();
-    const nextRank = RANKS.find(r => r.kills > state.totalKills);
-    const prestigeReq = 15000;
-    const canPrestige = state.totalFrancsEarned >= prestigeReq;
-    container.innerHTML = `
-      <div class="card">
-        <div class="card-header">
-          <span class="card-title">Officer Commission: ${rank.title}</span>
-          <span class="card-lvl">${state.totalKills.toLocaleString()} Kills</span>
-        </div>
-        <div class="card-desc">${nextRank ? `Next promotion to <strong>${nextRank.title}</strong> at ${nextRank.kills.toLocaleString()} total kills.` : 'Highest Imperial rank achieved!'}</div>
-      </div>
-      <div class="card corps-card">
-        <div class="card-header">
-          <span class="card-title">New Campaign (Prestige)</span>
-          <span class="card-lvl">${state.prestigeStars} Imperial Stars</span>
-        </div>
-        <div class="card-desc">Redeploy your army from Wave 1 with a permanent <strong>+25% Damage & Francs multiplier</strong> per Star. Requires ${prestigeReq.toLocaleString()} total Francs earned.</div>
-        <div class="card-footer">
-          <span class="card-stat">Earned: ${Math.floor(state.totalFrancsEarned).toLocaleString()} F</span>
-          <button id="btn-prestige" class="buy-btn" ${canPrestige ? '' : 'disabled'}>REDEPLOY (+1 Star)</button>
-        </div>
-      </div>
-    `;
-    return;
-  }
-
-  const list = UPGRADE_DEFS[activeTab] || [];
-  list.forEach(item => {
-    const lvl = state.upgrades[item.id];
-    const maxed = lvl >= item.max;
-    const cost = getUpgradeCost(item);
-    const card = document.createElement('div');
-    card.className = 'card';
-    card.innerHTML = `
-      <div class="card-header">
-        <span class="card-title">${item.name}</span>
-        <span class="card-lvl">Lvl ${lvl} / ${item.max}</span>
-      </div>
-      <div class="card-desc">${item.desc}</div>
-      <div class="card-footer">
-        <span class="card-stat">${maxed ? 'Maximum Level' : `Cost: ${cost.toLocaleString()} F`}</span>
-        <button class="buy-btn" data-buy-id="${item.id}" ${maxed || state.francs < cost ? 'disabled' : ''}>
-          ${maxed ? 'MAXED' : `Upgrade (${cost.toLocaleString()} F)`}
-        </button>
-      </div>
-    `;
-    container.appendChild(card);
-  });
+const container = document.getElementById('tab-content');
+container.innerHTML = '';
+if (activeTab === 'regiment') {
+const cur = CORPS_TIERS[state.corpsTier];
+const next = CORPS_TIERS[state.corpsTier + 1];
+const pipsHtml = CORPS_TIERS.map((_, i) => <div class="pip ${i <= state.corpsTier ? 'filled' : ''}"></div>).join('');
+const corpsCard = document.createElement('div');
+corpsCard.className = 'card corps-card';
+corpsCard.innerHTML = <div class="card-header"> <span class="card-title">Imperial Corps Formation</span> <span class="card-lvl">Tier ${state.corpsTier + 1} / ${CORPS_TIERS.length}</span> </div> <div class="pips">${pipsHtml}</div> <div class="card-desc"><strong>Active: ${cur.name}</strong> — ${cur.desc}</div> <div class="card-footer"> <span class="card-stat">DMG ${cur.dmgMult}x | Reload ${cur.reloadMult}x | +${Math.round(cur.bountyBonus * 100)}% F</span> ${next ?<button id="btn-promote-corps" class="buy-btn" ${state.francs < next.cost ? 'disabled' : ''}>Promote to ${next.name} (${next.cost.toLocaleString()} F):Vieille Garde Reached} </div> ;
+container.appendChild(corpsCard);
 }
-
+if (activeTab === 'command') {
+const rank = getCurrentRank();
+const nextRank = RANKS.find(r => r.kills > state.totalKills);
+const prestigeReq = 15000;
+const canPrestige = state.totalFrancsEarned >= prestigeReq;
+container.innerHTML = <div class="card"> <div class="card-header"> <span class="card-title">Officer Commission: ${rank.title}</span> <span class="card-lvl">${state.totalKills.toLocaleString()} Kills</span> </div> <div class="card-desc">${nextRank ?Next promotion to ${nextRank.title} at ${nextRank.kills.toLocaleString()} total kills.: 'Highest Imperial rank achieved!'}</div> </div> <div class="card corps-card"> <div class="card-header"> <span class="card-title">New Campaign (Prestige)</span> <span class="card-lvl">${state.prestigeStars} Imperial Stars</span> </div> <div class="card-desc">Redeploy your army from Wave 1 with a permanent <strong>+25% Damage & Francs multiplier</strong> per Star. Requires ${prestigeReq.toLocaleString()} total Francs earned.</div> <div class="card-footer"> <span class="card-stat">Earned: ${Math.floor(state.totalFrancsEarned).toLocaleString()} F</span> <button id="btn-prestige" class="buy-btn" ${canPrestige ? '' : 'disabled'}>REDEPLOY (+1 Star)</button> </div> </div>;
+return;
+}
+const list = UPGRADE_DEFS[activeTab] || [];
+list.forEach(item => {
+const lvl = state.upgrades[item.id];
+const maxed = lvl >= item.max;
+const cost = getUpgradeCost(item);
+const card = document.createElement('div');
+card.className = 'card';
+card.innerHTML = <div class="card-header"> <span class="card-title">${item.name}</span> <span class="card-lvl">Lvl ${lvl} / ${item.max}</span> </div> <div class="card-desc">${item.desc}</div> <div class="card-footer"> <span class="card-stat">${maxed ? 'Maximum Level' :Cost: ${cost.toLocaleString()} F}</span> <button class="buy-btn" data-buy-id="${item.id}" ${maxed || state.francs < cost ? 'disabled' : ''}> ${maxed ? 'MAXED' : Upgrade (${cost.toLocaleString()} F)} </button> </div> ;
+container.appendChild(card);
+});
+}
 function purchaseUpgrade(id) {
-  const allItems = [...UPGRADE_DEFS.armory, ...UPGRADE_DEFS.regiment, ...UPGRADE_DEFS.treasury];
-  const item = allItems.find(x => x.id === id);
-  if (!item) return;
-  const lvl = state.upgrades[id];
-  if (lvl >= item.max) return;
-  const cost = getUpgradeCost(item);
-  if (state.francs < cost) return;
-
-  state.francs -= cost;
-  state.upgrades[id]++;
-
-  if (id === 'soldiers') {
-    syncSoldiersWithState();
-  } else if (id === 'barricade') {
-    state.barricadeHp = Math.min(getMaxBarricadeHp(), state.barricadeHp + 45);
-  }
-
-  playSound('coin');
-  saveGame();
-  renderTab();
-  updateHUD();
+const allItems = [...UPGRADE_DEFS.armory, ...UPGRADE_DEFS.regiment, ...UPGRADE_DEFS.treasury];
+const item = allItems.find(x => x.id === id);
+if (!item) return;
+const lvl = state.upgrades[id];
+if (lvl >= item.max) return;
+const cost = getUpgradeCost(item);
+if (state.francs < cost) return;
+state.francs -= cost;
+state.upgrades[id]++;
+if (id === 'soldiers') {
+syncSoldiersWithState();
+} else if (id === 'barricade') {
+state.barricadeHp = Math.min(getMaxBarricadeHp(), state.barricadeHp + 45);
 }
-
+playSound('coin');
+saveGame();
+renderTab();
+updateHUD();
+}
 function promoteCorpsTier() {
-  if (state.corpsTier >= CORPS_TIERS.length - 1) return;
-  const next = CORPS_TIERS[state.corpsTier + 1];
-  if (state.francs < next.cost) return;
-  state.francs -= next.cost;
-  state.corpsTier++;
-  playSound('cannon');
-  saveGame();
-  renderTab();
-  updateHUD();
+if (state.corpsTier >= CORPS_TIERS.length - 1) return;
+const next = CORPS_TIERS[state.corpsTier + 1];
+if (state.francs < next.cost) return;
+state.francs -= next.cost;
+state.corpsTier++;
+playSound('cannon');
+saveGame();
+renderTab();
+updateHUD();
 }
-
 function triggerPrestige() {
-  if (state.totalFrancsEarned < 15000) return;
-  const stars = state.prestigeStars + 1;
-  const muted = state.muted;
-  state = JSON.parse(JSON.stringify(DEFAULT_STATE));
-  state.prestigeStars = stars;
-  state.muted = muted;
-  zombies = [];
-  bullets = [];
-  grenades = [];
-  syncSoldiersWithState();
-  startWave(1);
-  saveGame();
-  renderTab();
-  updateHUD();
+if (state.totalFrancsEarned < 15000) return;
+const stars = state.prestigeStars + 1;
+const muted = state.muted;
+state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+state.prestigeStars = stars;
+state.muted = muted;
+zombies = [];
+bullets = [];
+grenades = [];
+syncSoldiersWithState();
+startWave(1);
+saveGame();
+renderTab();
+updateHUD();
 }
-
-// Event Delegation for Upgrade Panel
 document.getElementById('tab-content').addEventListener('click', (e) => {
-  const buyBtn = e.target.closest('[data-buy-id]');
-  if (buyBtn) {
-    purchaseUpgrade(buyBtn.getAttribute('data-buy-id'));
-    return;
-  }
-  if (e.target.id === 'btn-promote-corps') {
-    promoteCorpsTier();
-    return;
-  }
-  if (e.target.id === 'btn-prestige') {
-    triggerPrestige();
-  }
+const buyBtn = e.target.closest('[data-buy-id]');
+if (buyBtn) {
+purchaseUpgrade(buyBtn.getAttribute('data-buy-id'));
+return;
+}
+if (e.target.id === 'btn-promote-corps') {
+promoteCorpsTier();
+return;
+}
+if (e.target.id === 'btn-prestige') {
+triggerPrestige();
+}
 });
-
 document.querySelectorAll('.tab-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    activeTab = btn.getAttribute('data-tab');
-    renderTab();
-  });
+btn.addEventListener('click', () => {
+document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+btn.classList.add('active');
+activeTab = btn.getAttribute('data-tab');
+renderTab();
 });
-
+});
 document.getElementById('rally-btn').addEventListener('click', rallyReinforcements);
 document.getElementById('btn-save').addEventListener('click', () => saveGame(true));
 document.getElementById('btn-mute').addEventListener('click', () => {
-  state.muted = !state.muted;
-  saveGame();
-  updateHUD();
+state.muted = !state.muted;
+saveGame();
+updateHUD();
 });
 document.getElementById('btn-reset').addEventListener('click', () => {
-  document.getElementById('reset-confirm-bar').style.display = 'flex';
+document.getElementById('reset-confirm-bar').style.display = 'flex';
 });
 document.getElementById('btn-cancel-reset').addEventListener('click', () => {
-  document.getElementById('reset-confirm-bar').style.display = 'none';
+document.getElementById('reset-confirm-bar').style.display = 'none';
 });
 document.getElementById('btn-confirm-reset').addEventListener('click', () => {
-  localStorage.removeItem(SAVE_KEY);
-  state = JSON.parse(JSON.stringify(DEFAULT_STATE));
-  overrunActive = false;
-  document.getElementById('overrun-overlay').style.display = 'none';
-  document.getElementById('reset-confirm-bar').style.display = 'none';
-  zombies = [];
-  bullets = [];
-  grenades = [];
-  syncSoldiersWithState();
-  startWave(1);
-  saveGame();
-  renderTab();
-  updateHUD();
+localStorage.removeItem(SAVE_KEY);
+state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+overrunActive = false;
+document.getElementById('overrun-overlay').style.display = 'none';
+document.getElementById('reset-confirm-bar').style.display = 'none';
+zombies = [];
+bullets = [];
+grenades = [];
+syncSoldiersWithState();
+startWave(1);
+saveGame();
+renderTab();
+updateHUD();
 });
-
-// Boot
 loadGame();
 resizeCanvas();
 syncSoldiersWithState();
 startWave(state.wave);
 renderTab();
 updateHUD();
-
 let lastTime = performance.now();
 function loop(now) {
-  const dt = Math.min(0.05, (now - lastTime) / 1000);
-  lastTime = now;
-  update(dt);
-  draw();
-  updateHUD();
-  requestAnimationFrame(loop);
+const dt = Math.min(0.05, (now - lastTime) / 1000);
+lastTime = now;
+update(dt);
+draw();
+updateHUD();
+requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
-</script>
-</body>
-</html>
